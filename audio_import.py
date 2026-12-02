@@ -123,6 +123,17 @@ def self_test():
         assert b.stat().st_size>1024
     assert run([sys.executable,"-m","yt_dlp","--version"],15).returncode==0
     print("SELF_TEST_PASS: URL validation, actual WAV to MP3 encoding and decoding, yt-dlp import")
+    # Metadata-only probe: do not download audio or attempt to bypass access checks.
+    p=run([sys.executable,"-m","yt_dlp","--ignore-config","--no-cache-dir","--no-playlist","--socket-timeout","8","--retries","0","--skip-download","--simulate","--dump-single-json","--","https://www.youtube.com/watch?v=HYouXdG57Mc"],30)
+    print("QA_YOUTUBE_METADATA_RC:",p.returncode,flush=True)
+    if p.returncode:
+        for line in p.stderr.decode("utf-8","replace").splitlines()[-6:]:
+            print("QA_YOUTUBE:",line[:600],flush=True)
+        raise RuntimeError("QA_GATE: source metadata unavailable; preserve prior deploy")
+    info=json.loads(p.stdout)
+    assert info.get("id")=="HYouXdG57Mc"
+    print("QA_METADATA_ONLY_PASS: audio acquisition and AI separation remain unverified",flush=True)
+
 if __name__=="__main__":
     if "--self-test" in sys.argv: self_test()
     else: ThreadingHTTPServer(("0.0.0.0",int(os.environ.get("PORT","10000"))),Handler).serve_forever()
