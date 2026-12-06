@@ -44,6 +44,22 @@ jobs:
             const range=()=>p.evaluate(()=>[Number(document.getElementById('rangeStart').value),Number(document.getElementById('rangeEnd').value)]);
             const q=()=>p.evaluate(()=>({players:__qa.players,time:__qa.audio?.currentTime,seeks:__qa.seeks,paused:__qa.audio?.paused,proof:document.getElementById('zzPlaybackProof').textContent,status:document.getElementById('status').textContent}));
             try{
+              // Candidate only: intercept document in isolated browser; production never modified.
+              await p.route('https://vocal-zzig-woody-ytfix.vercel.app/',async route=>{
+                const response=await route.fetch();let html=await response.text();
+                const data=html.match(/<script id="studio-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
+                const changes=[
+                  ["function playbackError(e){","function playbackError(e){ const proof=document.getElementById('zzPlaybackProof');if(proof)proof.textContent='재생 실패 · 미확인';"],
+                  ["function zzReconnectYoutube(){","function zzReconnectYoutube(){const proof=document.getElementById('zzPlaybackProof');if(proof)proof.textContent='재연결 중 · 재생 미확인';"],
+                  ["function createPlayer(){if(!S.ytApi||!window.YT?.Player||S.yt)return;","function createPlayer(){if(!S.ytApi||!window.YT?.Player||S.yt)return;const proof=document.getElementById('zzPlaybackProof');if(proof)proof.textContent='실제 재생 미확인';"],
+                  ["S.segment=segment;S.activeRange=segment?range:[0,dur];if(S.source==='youtube'){try{S.yt.unMute?.();","S.segment=segment;S.activeRange=segment?range:[0,dur];if(S.source==='youtube'){try{const proof=document.getElementById('zzPlaybackProof');if(proof)proof.textContent='재생 요청 · 확인 중';S.yt.unMute?.();"]
+                ];
+                for(const [from,to] of changes){if(html.split(from).length!==2)throw Error('UNEXPECTED candidate patch: '+from);html=html.replace(from,()=>to)}
+                if(html.match(/<script id="studio-data" type="application\/json">([\s\S]*?)<\/script>/)[1]!==data)throw Error('analysis data changed');
+                let count=0;for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)){if(/application\/json|src=/.test(m[1]))continue;new Function(m[2]);count++;}
+                add('candidate-syntax-and-data',count>0,{scripts:count,patches:changes.length,analysisUnchanged:true});
+                await route.fulfill({response,body:html});
+              });
               await p.goto('https://vocal-zzig-woody-ytfix.vercel.app/',{waitUntil:'domcontentloaded'});
               await wait(()=>window.__qa.audio&&document.getElementById('status').textContent.includes('준비 완료'));
               add('mock-ready',true,await q());
@@ -51,7 +67,7 @@ jobs:
               await test('real-audio-clock',async()=>{await click('playChapter');await wait(()=>document.getElementById('zzPlaybackProof').textContent.includes('실제 재생 확인'));let a=await q();await p.waitForTimeout(450);let c=await q();add('real-audio-clock',!c.paused&&c.time>a.time,{a:a.time,c:c.time,proof:c.proof})});
               await test('pause',async()=>{await click('pause');let a=await q();await p.waitForTimeout(400);let c=await q();add('pause',c.paused&&Math.abs(c.time-a.time)<.05,{a:a.time,c:c.time})});
               await test('error-clears-stale-proof',async()=>{await click('playChapter');await wait(()=>document.getElementById('zzPlaybackProof').textContent.includes('실제 재생 확인'));await p.evaluate(()=>__qa.fail());await p.waitForTimeout(550);let a=await q();add('error-clears-stale-proof',!a.proof.includes('실제 재생 확인')&&a.status.includes('150'),a)});
-              await test('reconnect',async()=>{let a=await q();await click('zzYoutubeRetry');await wait(()=>document.getElementById('status').textContent.includes('준비 완료'));let c=await q();add('reconnect',c.players===a.players+1,c)});
+              await test('reconnect',async()=>{let a=await q();await click('zzYoutubeRetry');await wait(()=>document.getElementById('status').textContent.includes('준비 완료'));let c=await q();add('reconnect',c.players===a.players+1&&!c.proof.includes('실제 재생 확인'),c)});
               await test('lyrics-visible',async()=>{let n=await p.locator('#karaokeMain .part-lyric-row').count();add('lyrics-visible',n>0,{rows:n})});
               await test('repeat-toggle',async()=>{let a=await p.locator('#repeat').getAttribute('aria-pressed');await click('repeat');let c=await p.locator('#repeat').getAttribute('aria-pressed');await click('repeat');let d=await p.locator('#repeat').getAttribute('aria-pressed');add('repeat-toggle',a!==c&&a===d,{a,c,d})});
               await test('record-block-without-stems',async()=>{await p.evaluate(()=>document.getElementById('record').click());let a=await q();add('record-block-without-stems',a.status.includes('AI 분리'),a.status)});
