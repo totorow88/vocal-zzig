@@ -1,0 +1,28 @@
+name: Clean vocal v1 browser verification
+on:
+  push:
+    branches: [clean-vocal-qa-v1]
+    paths: ['clean-vocal-v1/**', 'qa-clean/**', '.github/workflows/clean-vocal.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: node qa-clean/browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean-vocal-qa
+          path: |
+            qa-clean-report.json
+            qa-clean-mobile.png
+            clean-vocal-v1/index.html
+          retention-days: 3
