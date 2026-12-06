@@ -26,3 +26,38 @@ jobs:
             qa-clean-mobile.png
             clean-vocal-v1/index.html
           retention-days: 3
+  release:
+    needs: browser
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean-vocal-qa
+          path: candidate
+      - run: node qa-clean/release-gate.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clean-vocal-release
+          path: verified-release/
+          retention-days: 3
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ vars.CLEAN_VOCAL_V1_ENABLE_PAGES == 'true' }}
+        with:
+          path: verified-release
+  publish:
+    if: ${{ vars.CLEAN_VOCAL_V1_ENABLE_PAGES == 'true' }}
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publish only the verified candidate
+        id: deploy
+        uses: actions/deploy-pages@v4
