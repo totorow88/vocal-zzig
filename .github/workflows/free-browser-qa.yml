@@ -1,0 +1,58 @@
+name: Free browser QA
+on:
+  push:
+    branches: [qa/free-browser-gate-20261206]
+    paths: [".github/workflows/free-browser-qa.yml"]
+permissions:
+  contents: read
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Run QA gates
+        shell: bash
+        run: |
+          cat > qa.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const b=await chromium.launch({headless:true});
+            let results=[];
+            const add=(test,pass,detail)=>{results.push({test,pass,detail});console.log(JSON.stringify({test,pass,detail}));};
+            try {
+              for(const broken of [false,true]){
+                const p=await b.newPage({viewport:{width:390,height:844}});
+                await p.route('https://qa.invalid/**',r=>r.fulfill({contentType:'text/html',body:'<button id="play">play</button><button id="pause">pause</button><button id="next">next</button><span id="clock">0</span><span id="chapter">1</span><script>let t=0,playing=false;play.onclick=()=>playing='+(!broken)+';pause.onclick=()=>playing=false;next.onclick=()=>{chapter.textContent=Number(chapter.textContent)+1;localStorage.setItem("chapter",chapter.textContent)};chapter.textContent=localStorage.getItem("chapter")||1;setInterval(()=>{if(playing)clock.textContent=++t},100);</script>'}));
+                await p.goto('https://qa.invalid/');
+                await p.click('#play'); await p.waitForTimeout(350);let a=Number(await p.locator('#clock').innerText());await p.waitForTimeout(400);let c=Number(await p.locator('#clock').innerText());await p.click('#pause');let x=await p.locator('#clock').innerText();await p.waitForTimeout(350);let paused=(await p.locator('#clock').innerText())===x;
+                await p.click('#next');await p.reload();let persisted=(await p.locator('#chapter').innerText())==='2';
+                let pass=c>a&&paused&&persisted; add(broken?'negative-control':'positive-control',broken?!pass:pass,{a,c,paused,persisted,gatePass:pass});await p.close();
+              }
+              const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+              let errors=[];p.on('pageerror',e=>errors.push(e.message));
+              let response=await p.goto('https://vocal-zzig-woody-ytfix.vercel.app/',{waitUntil:'domcontentloaded',timeout:25000});
+              add('live-http',response.status()===200,response.status());
+              const data=await p.locator('#studio-data').textContent();let d=JSON.parse(data);add('live-source-invariant',d.youtubeId==='azVyFDYb7oQ'&&d.chapters.length===10&&d.events.length===29,{id:d.youtubeId,chapters:d.chapters.length,events:d.events.length});
+              add('live-controls-present',await p.locator('#playChapter').count()===1&&await p.locator('#nextChapter').count()===1&&await p.locator('#zzYoutubeRetry').count()===1,'unique controls');
+              const range=()=>p.locator('#rangeStart').inputValue();
+              let before=await range();await p.locator('#nextChapter').click({force:true});let after=await range();await p.locator('#prevChapter').click({force:true});let back=await range();add('live-chapter-navigation',before!==after&&before===back,{before,after,back});
+              await p.locator('#playChapter').click({force:true});await p.waitForTimeout(8000);let proof=await p.locator('#zzPlaybackProof').innerText();let status=await p.locator('#status').innerText();let frames=[];for(let f of p.frames().filter(f=>f.url().includes('youtube.com/embed'))){try{frames.push((await f.locator('body').innerText({timeout:1000})).slice(0,200));}catch{}}
+              add('live-youtube-playback',proof.includes('실제 재생 확인 ·'),{proof,status,frames});
+              add('live-page-errors',errors.length===0,errors);await p.close();
+            }finally{await b.close();require('fs').writeFileSync('qa-results.json',JSON.stringify(results,null,2));}
+            if(results.some(r=>!r.pass))process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node qa.cjs
+      - name: Preserve evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-results
+          path: qa-results.json
+          retention-days: 7
