@@ -1,0 +1,14 @@
+# QA 상태 — 2026-12-06 KST
+- 기준 성공본: https://vocal-zzig-woody-ytfix.vercel.app/ (사용자 이전 재생 성공 확인, 이번 클라우드 재생 미확인)
+- 테스트 커밋: 7d912d8d24f5b2b1e135b4301f7ae982bed4108c
+- 실행: https://github.com/totorow88/vocal-zzig/actions/runs/47628116998
+- 결과: FAIL / 7개 통과, 실제 YouTube 재생 1개 실패.
+- 정상 대조군: 시계 4→8, 일시정지 및 재접속 저장 통과.
+- 고장 대조군: 시계 0→0, 게이트 차단 성공.
+- 실제 앱 HTTP 200, 영상 ID azVyFDYb7oQ, 10챕터/29이벤트, 버튼 고유성, 챕터 0.0→12.8→0.0, JS 오류 0 통과.
+- 유튜브: 오류 150, iframe 실제 문구 Sign in to confirm you’re not a bot. GitHub 클라우드에서도 재생 차단. 우회 금지.
+- 로컬 ChatGPT 실행환경: Chromium 설치 확인, localhost/가상 URL navigation 관리자 정책 차단 및 외부 DNS 불가.
+- 비용: 기존 공개 GitHub 저장소의 표준 Ubuntu runner 사용. 유료 runner/플랜/결제 변경 없음. Vercel 비용 조회 404로 추가 샌드박스 실행 보류.
+- 증거 ZIP: https://github.com/totorow88/vocal-zzig/actions/runs/47628116998/artifacts/15979030354 (7일 보관)
+- 미결: 실제 기기 재생, 마이크/녹음/피치/반복 테스트, 소스 커밋→미리보기 배포→통과 시 승격 자동 연계. 현재 workflow는 실서비스 읽기 전용 검사이며 자동 배포 게이트가 연결된 것은 아님.
+- 다음: 테스트 브랜치에서 성공본 소스 관리 체계 확립, 가짜 YouTube API로 제어 로직 독립 검사 및 실제 음원 브라우저 테스트, 기기 의존 항목 별도 확인. 실패 또는 미검증 상태로 운영 배포 덮어쓰기 금지.
