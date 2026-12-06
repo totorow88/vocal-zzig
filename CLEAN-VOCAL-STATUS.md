@@ -17,4 +17,8 @@
 ## V1.1 candidate
 - Previous verified release: 488d7b97676bd057ebe9c0eebb0b97a9752c0426 (do not overwrite).
 - Woody selected by default; explicit connect; fix zero metadata, reconnect and observable actual progress; 10 baseline tests, 7 mock tests and real external YouTube test required for release. Real YouTube failure blocks release. No Vercel.
-- Status: CANDIDATE / tests pending; results in Actions.
+- Status: BLOCKED_REAL_YOUTUBE. Local tests 10/10 and mocked YouTube 7/7 passed; actual external video time stayed 0.00 and original watch page displayed sign-in anti-bot challenge. Release and publish jobs SKIPPED. No Vercel or production changes.
+- Current candidate: c06d148c9959fa485fe154d71999c048a714a025
+- Run: https://github.com/totorow88/vocal-zzig/actions/runs/47616361031
+- Evidence: qa-history/20261206-woody-v1.1.json (permanent repository record, not expiring artifact).
+- Next: legitimate normal user-browser YouTube test; no login/bot bypass. Physical-device microphone and complete UI still unverified. Existing public repo must not be used for an unrestricted Windows self-hosted runner. GitHub Pages needs initial activation, and publication remains gated.

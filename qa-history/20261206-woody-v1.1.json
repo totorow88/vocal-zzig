@@ -1,0 +1,152 @@
+{
+  "version": "1.1",
+  "candidate": "c06d148c9959fa485fe154d71999c048a714a025",
+  "previousVerified": "488d7b97676bd057ebe9c0eebb0b97a9752c0426",
+  "previousVerifiedBlob": "8b648c19d5c5f2f8faf57c1298fc21ce9f78ec9f",
+  "run": 47616361031,
+  "runUrl": "https://github.com/totorow88/vocal-zzig/actions/runs/47616361031",
+  "status": "BLOCKED_REAL_YOUTUBE",
+  "runConclusion": "failure",
+  "localTests": {
+    "passed": 10,
+    "evidence": [
+      "2026-12-06T06:08:41.7275305Z PASS mobile layout and actual generated audio metadata {\"t\":0,\"d\":8,\"paused\":true}",
+      "2026-12-06T06:08:41.7807522Z PASS invalid range rejected \"4–2 sec blocked\"",
+      "2026-12-06T06:08:42.1748123Z PASS actual audio playback time increases {\"t\":1.265773,\"d\":8,\"paused\":false}",
+      "2026-12-06T06:08:42.9130503Z PASS actual loop resets at endpoint {\"loops\":\"1\",\"t\":1,\"d\":8,\"paused\":false}",
+      "2026-12-06T06:08:43.2976637Z PASS pause freezes media clock {\"before\":{\"t\":1.006481,\"d\":8,\"paused\":true},\"after\":{\"t\":1.006481,\"d\":8,\"paused\":true}}",
+      "2026-12-06T06:08:44.0462268Z PASS repeat off stops at end {\"t\":1.578106,\"d\":8,\"paused\":true}",
+      "2026-12-06T06:08:44.0801225Z PASS stop resets to selected start {\"t\":1,\"d\":8,\"paused\":true}",
+      "2026-12-06T06:08:44.2446924Z PASS save range survives reload {\"start\":\"2\",\"end\":\"4\"}",
+      "2026-12-06T06:08:45.3244107Z PASS simulated microphone produces nonempty playable recording {\"bytes\":5890,\"time\":0.112067}",
+      "2026-12-06T06:08:45.3249276Z PASS no uncaught JS errors []"
+    ]
+  },
+  "mockYoutube": {
+    "passed": 7,
+    "evidence": [
+      "2026-12-06T06:08:45.7432681Z MOCK PASS Woody selected, no autoplay \"explicit connection required\"",
+      "2026-12-06T06:08:46.1094575Z MOCK PASS zero-duration metadata permits initial play with exact ID {\"call\":[\"load\",\"azVyFDYb7oQ\",14],\"proof\":\"실제 재생 확인 · 14.16초\"}",
+      "2026-12-06T06:08:47.2610987Z MOCK PASS YouTube loop observes return before count {\"loops\":\"1\",\"calls\":[[\"load\",\"azVyFDYb7oQ\",14],[\"seek\",14]]}",
+      "2026-12-06T06:08:47.3134529Z MOCK PASS error 150 clears proof and disables play \"유튜브 오류 150 · 원본 사이트 로그인/재생 확인 후 다시 연결\"",
+      "2026-12-06T06:08:47.6234665Z MOCK PASS reconnect destroys stale player and retries {\"players\":2,\"call\":[\"load\",\"azVyFDYb7oQ\",8]}",
+      "2026-12-06T06:08:47.6940019Z MOCK PASS autoplay blocked is not success \"blocked\"",
+      "2026-12-06T06:08:48.0931777Z MOCK PASS switch to demo destroys player and preserves local playback {\"duration\":8,\"errors\":[]}"
+    ],
+    "scope": "simulated player only"
+  },
+  "realYoutube": {
+    "commit": "c06d148c9959fa485fe154d71999c048a714a025",
+    "scope": "REAL external network, no mocked YouTube responses",
+    "videoId": "azVyFDYb7oQ",
+    "status": "BLOCKED",
+    "checks": {
+      "app": {
+        "first": {
+          "state": "error",
+          "error": "no-progress",
+          "status": "영상 재생 시간이 증가하지 않음 · 원본 확인 후 재연결",
+          "proof": "재생 미확인",
+          "clock": "0.00 / 0.00",
+          "frame": {
+            "body": "",
+            "videos": [
+              {
+                "time": 0,
+                "paused": true,
+                "ready": 0
+              }
+            ]
+          }
+        },
+        "second": {
+          "state": "error",
+          "error": "no-progress",
+          "status": "영상 재생 시간이 증가하지 않음 · 원본 확인 후 재연결",
+          "proof": "재생 미확인",
+          "clock": "0.00 / 0.00",
+          "frame": {
+            "body": "",
+            "videos": [
+              {
+                "time": 0,
+                "paused": true,
+                "ready": 0
+              }
+            ]
+          }
+        },
+        "refs": [
+          {
+            "url": "https://www.youtube.com/embed/azVyFDYb7oQ?enablejsapi=1&playsinline=1&origin=http%3A%2F%2F127.0.0.1%3A41481",
+            "referer": "http://127.0.0.1:41481/"
+          }
+        ],
+        "errors": []
+      },
+      "controls": {
+        "control": {
+          "body": {
+            "body": "YouTube Developers Live: Embedded Web Player Customization\nGoogle for Developers\nGoogle for Developers\n2.69M subscribers\n0:00\nTime elapsed 0 seconds\n/0:00\nTime duration 0 seconds",
+            "videos": [
+              {
+                "time": 0,
+                "paused": true,
+                "ready": 0
+              }
+            ]
+          },
+          "error": null
+        },
+        "direct": {
+          "body": {
+            "body": "Skip navigation\nSign in\nSign in to confirm you’re not a bot\nThis helps protect our community\nSign in\nLearn more\n[풀버전] 오늘의 감성충전소 여깁니다⛽ 우디만의 감성과 음색으로 다시 태어난 명곡, 우디(Woody) '어제보다 슬픈 오늘'🎵 | [더 리슨: 뮤캉스] 안동편\n스튜디오:D\n205K subscribers\nSubscribe\n439\n170K views  11mo ago  #더리슨 #어제보다슬픈오늘 #TheListen\n스튜디오:D 오리지널 [더 리슨: 뮤캉스] 안동편\n\n#우디 #Woody #어제보다슬픈오늘 …\nmore\n\n28:04\nMy Friend Jo Hoon\n우디네\n79K\n2mo ago\nLIVE\nDillon Colorado Webcam\nDillon Colorado\n55 watching\n4:35\n[풀버전] 어른이 된 후에야 비로소 느껴지는 것들.. 마음을 울리는 담담한 고백, 우디(Woody)가 부르는 윤종신의 '나이'🎵 | [더 리슨: 뮤캉스] 안동편\n스튜디오:D\n21K\n11mo ago\n4:59\n[풀버전] 이 노래는 라이브로 들어야 합니다...🥹 감성보컬 닐로(Nilo) '지나오다'🎵 | [더 리슨: 뮤캉스] 배재대 편\n스튜디오:D\n928K\n4mo ago\n3:55\n[Live clip] 한 소절에 울컥… 우디의 ‘어제보다 슬픈 오늘’ 감성 라이브\n버스킹트래블러\n3.1M\n1y ago\n3:18:39\nplaylist 듣자마자 명장면이 떠오르는 드라마 OST 노래 모음🎬 | 플리, K-드라마, 한류, K-POP, 플",
+            "videos": [
+              {
+                "time": 0,
+                "paused": true,
+                "ready": 0
+              }
+            ]
+          },
+          "error": null
+        }
+      }
+    }
+  },
+  "jobs": [
+    {
+      "name": "browser",
+      "status": "completed",
+      "conclusion": "failure",
+      "id": 145977277095
+    },
+    {
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "skipped",
+      "id": 145977655678
+    },
+    {
+      "name": "release",
+      "status": "completed",
+      "conclusion": "skipped",
+      "id": 145977655888
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15973901309,
+      "name": "clean-vocal-qa",
+      "expires_at": "2026-12-09T06:09:12Z",
+      "digest": "sha256:1931df21913a2bd99dd47d4a9132abfc8166e4bf007f59ca180c0447cdde6e1d"
+    }
+  ],
+  "next": [
+    "Preserve prior verified release, do not label candidate as successful.",
+    "Resume by reading status and this evidence; check current commit and prior job before changes.",
+    "Cloud direct YouTube requests are challenged: use normal user browser with a legitimately signed-in session for the real playback check, no bot or login bypass.",
+    "For repeatable real-browser testing on user's Windows PC: one-time Codex Remote or dedicated self-hosted runner on a PRIVATE repository, do not attach an unrestricted local runner to this public repo.",
+    "Pages is not enabled; user-device test needs a legitimate HTTPS preview or trusted localhost. Do not publish as verified until required checks are met."
+  ]
+}
