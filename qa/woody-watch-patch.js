@@ -11,7 +11,7 @@ function zzWatchMedia(state){
  const allowed=()=>S.source==='youtube'&&S.ytReady&&!S.ytError&&!S.recording&&!S.recordPreparing&&!S.mrActiveVideo;
  action('play',()=>{if(!allowed())return;S.pending=null;try{S.yt.playVideo();announce('미디어 컨트롤 · 이어서 재생 요청');}catch(e){announce('재생 오류: '+e.message,true)}});
  action('pause',()=>{if(!allowed())return;pausePlayback();announce('미디어 컨트롤 · 일시정지');});
- action('stop',()=>{if(!allowed())return;const start=S.activeLyricLine?.song===S.songKey?Number(S.activeLyricLine.start)||0:Number(curRange()[0])||0;pausePlayback();S.segment=false;try{S.yt.seekTo(start,true)}catch{};announce('미디어 컨트롤 · 정지');});
+ action('stop',()=>{if(!allowed())return;pausePlayback();S.segment=false;announce('미디어 컨트롤 · 정지');});
  try{ms.playbackState=state;}catch{}
 }
 `;
