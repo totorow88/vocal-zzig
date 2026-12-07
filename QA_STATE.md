@@ -19,3 +19,10 @@
 - 재검증: https://github.com/totorow88/vocal-zzig/actions/runs/47643236843 — 11/11 PASS. 12개 inline 스크립트 문법 검사, studio-data 원문 일치, 합성 WAV 실제 재생 0.302742→0.754998초, 일시정지 0.788088초 유지, 오류 문구 초기화, 재연결 새 플레이어/미확인, 챕터 이동, 가사 47줄, 반복 토글, MR 없는 녹음 차단, JS 오류 0.
 - 범위: 가짜 YouTube API + 실제 브라우저 합성 음원. 실제 YouTube 원곡 재생, 실제 구간 반복, 마이크 녹음/피치 검증은 미완료. 무료 Vercel 사용량/비용 확인 불가로 신규 배포하지 않음.
 - 다음: 검증 후보를 독립 프리뷰로 배포할 수 있는 무료 한도 확인 후 프리뷰 테스트; 실제 유튜브 검증 막히면 운영본 유지. 구간 반복 시간 및 로컬 음원 녹음/피치 테스트 추가.
+
+## 2026-12-07 — 갤럭시 워치 미디어 제어
+- 기존 운영본 https://vocal-zzig-woody-ytfix.vercel.app/ 유지.
+- 워치 검증용 별도 배포: https://vocal-zzig-woody-watch.vercel.app/ / dpl_3FrTZW9BKanPcHZNKyRLQQeFgAr4 READY. HTML 정확히 일치, JS 동일, HTTP 200.
+- 패치: qa/woody-watch-patch.js, 검증 커밋 ba4003a3f117e81d2e723a421fff652ce8497bea. Android MediaSession play/pause/stop 등록. Pause는 현재 위치 유지, play는 위치 변경 없이 재개, stop은 위치 유지+활성 구간 종료. 녹음 중 제어 차단. 기존 분석 데이터 보존.
+- 1차/2차/3차 검사에서 정지 위치 재설정 문제 발견, 불필요한 seek 제거. 최종 https://github.com/totorow88/vocal-zzig/actions/runs/47783397659 — 14/14 PASS. 합성 음원 재개 0.419230→0.825982초, 정지 0.827307→0.828292초 유지, seek 수 4→4. 실제 Chromium/MediaSession 등록 후 캡처한 콜백 직접 호출, YouTube API 대조 모형 사용.
+- 미결: 실제 Galaxy Watch → Android → YouTube iframe 명령 전달 및 실영상 재생, 화면 꺼짐 상태, 기기 Stop 버튼 노출 여부. 클라우드 검증을 실제 기기 검증으로 간주하지 않음. 별도 유료 서비스 추가 없음. 기존 도메인 브라우저 저장 데이터는 새 도메인에 자동 이전되지 않음.
