@@ -38,3 +38,9 @@
 - 별도 시험 배포 https://vocal-zzig-woody-morphe.vercel.app/ / dpl_7rsdn6uUtvpGPFfvHeXQVkj41ksY READY. HTML 검증 후보와 일치, 자산 동일, HTTP 200 5건. 기존 주소 유지.
 - 소스 qa/woody-morphe-handoff.js / 검증 커밋 7eced88c8a3d3d314d931ef39c3081b34352ef4b. 상단에 전체곡/선택 구간 열기, 일반 HTTPS 링크, 주소 복사. 기존에 설치된 앱에 공개 영상 URL을 Android 표준 Intent로 전달. 시작 시각은 초 단위 내림, 종료 시각·반복·실제 백그라운드 재생 제어는 외부 앱 담당. 앱 패키지는 공식 문서에 기재된 app.morphe.android.youtube. 앱 수정이나 제한 우회 코드는 추가하지 않음.
 - Chromium 자동 검사 https://github.com/totorow88/vocal-zzig/actions/runs/47793626116 — 24/24 PASS. 기존 20개 및 모바일 패널, 전체곡 Intent, 12.8초 선택→12초 링크/fallback, 전환 클릭 시 브라우저 오디오 정지 검증. 실제 Android 앱 호출 및 잠금 화면 재생은 미확인. 다음: 실기기에서 앱 열림/재생 확인 후 필요 시 기본 링크 설정 및 패키지 차이 확인.
+
+## 2026-12-07 — 우디 기존 웹 화면에 음원 저장 앱 공유 연동
+- 사용자 APK 실행 화면 확인. 별도 찍찍이 앱 대신 기존 우디 웹 화면에 주소 입력/음원 저장 버튼 요청.
+- 워치 정상 배포 기반 별도 후보 https://vocal-zzig-woody-download.vercel.app/ / dpl_EaSQUMmM9uGYPhQRrMR3AtyomYDG READY. 기존 배포 불변. 원본 HTML에 독립 스크립트 1개 추가, 기존 분석 원문 유지. 배포 HTML 후보 일치, JS 동일, 5 URL HTTP 200.
+- 소스 qa/woody-download-share.js, 커밋 c58c45d711192d8a2aa62bcabbcea343fc611124. 기본 우디 URL, 다른 YouTube URL 입력 및 검증/정규화, Android Web Share API로 URL 텍스트 전달, 취소 처리, 복사 fallback, 공식 YTDLnis/Seal 설치 링크. 사용자 선택·권한 있는 음원만 저장 안내. 웹 자체 추출 및 외부 앱 강제 실행은 구현하지 않음.
+- Chromium 검사 https://github.com/totorow88/vocal-zzig/actions/runs/47826789071 20/20 PASS, 공유 API는 mock으로 정확한 payload 확인. 실제 앱 선택, 다운로드/파일 재생은 실기기 미검증. 외부 앱에서 MP3/M4A 선택 및 저장 후 기기 플레이어 재생. 다른 영상 입력은 우디 분석 데이터 변경하지 않음.
