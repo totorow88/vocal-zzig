@@ -16,7 +16,7 @@ def session():
   s=adb("shell","dumpsys","media_session"); (out/"qa-media.txt").write_text(s)
   i=s.find("ZzigNativeAudio")
   if i<0:return (-1,-1)
-  m=re.search(r"state=PlaybackState\s*\{state=(\d+),\s*position=(\d+)",s[i:i+12000])
+  m=re.search(r"state=PlaybackState\s*\{state=(?:[A-Z_]+\()?(\d+)\)?,\s*position=(\d+)",s[i:i+12000])
   return (int(m[1]),int(m[2])) if m else (-1,-1)
 def click(text):
   for _ in range(4):
@@ -34,7 +34,9 @@ try:
   adb("install","-r",str(out/"zzig-audio-test.apk"))
   adb("shell","pm","grant","com.zzig.nativeaudio","android.permission.POST_NOTIFICATIONS")
   adb("shell","input","keyevent","224");adb("shell","wm","dismiss-keyguard")
-  adb("shell","am","start","-W","-n","com.zzig.nativeaudio/.MainActivity")
+  launch=adb("shell","am","start","-W","-n","com.zzig.nativeaudio/.MainActivity")
+  print("LAUNCH",launch,flush=True)
+  assert "Status: ok" in launch,launch
   click("테스트 음원 재생")
   first=poll(lambda: (s if (s:=session())[0]==3 and s[1]>200 else None))
   add("native-playback",True,first)
@@ -73,7 +75,9 @@ try:
     add("native-ab-wrap",wrapped,{"last":prev,"current":cur})
   check("native-ab-wrap",repeat)
 finally:
-  try:(out/"qa-logcat.txt").write_text(adb("logcat","-d","-t","1500"))
+  try:
+    log=adb("logcat","-d","-t","1500");(out/"qa-logcat.txt").write_text(log)
+    print("\n".join(x for x in log.splitlines() if "FATAL EXCEPTION" in x or "AndroidRuntime" in x)[-5000:],flush=True)
   except Exception:pass
   (out/"qa-results.json").write_text(json.dumps(results,ensure_ascii=False,indent=2))
 if len(results)!=6 or not all(x["pass"] for x in results):raise SystemExit(1)
