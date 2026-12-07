@@ -44,3 +44,10 @@
 - 워치 정상 배포 기반 별도 후보 https://vocal-zzig-woody-download.vercel.app/ / dpl_EaSQUMmM9uGYPhQRrMR3AtyomYDG READY. 기존 배포 불변. 원본 HTML에 독립 스크립트 1개 추가, 기존 분석 원문 유지. 배포 HTML 후보 일치, JS 동일, 5 URL HTTP 200.
 - 소스 qa/woody-download-share.js, 커밋 c58c45d711192d8a2aa62bcabbcea343fc611124. 기본 우디 URL, 다른 YouTube URL 입력 및 검증/정규화, Android Web Share API로 URL 텍스트 전달, 취소 처리, 복사 fallback, 공식 YTDLnis/Seal 설치 링크. 사용자 선택·권한 있는 음원만 저장 안내. 웹 자체 추출 및 외부 앱 강제 실행은 구현하지 않음.
 - Chromium 검사 https://github.com/totorow88/vocal-zzig/actions/runs/47826789071 20/20 PASS, 공유 API는 mock으로 정확한 payload 확인. 실제 앱 선택, 다운로드/파일 재생은 실기기 미검증. 외부 앱에서 MP3/M4A 선택 및 저장 후 기기 플레이어 재생. 다른 영상 입력은 우디 분석 데이터 변경하지 않음.
+
+## 2026-12-08 — YTDLnis 원터치 연동
+- 사용자 YTDLnis 1.9.1.1 설치 화면 확인. 공유 목록 선택 없이 버튼 하나로 오디오 저장 요청.
+- 해당 버전 AndroidManifest.xml ShareActivity의 HTTPS VIEW/BROWSABLE youtube.com 지원 및 ShareActivity.kt에서 TYPE 문자열과 BACKGROUND Boolean 처리 확인. Chrome 표준 Intent 링크, 공식 앱 패키지, 오디오/백그라운드 요청. MP3 형식은 앱의 기본 설정에 따름. 다운로드 권한 있는 음원에 사용.
+- 소스 qa/woody-one-tap.js, 검증 커밋 c52d657d962813ac1c2a8a7556f82c790f053657, 실행 https://github.com/totorow88/vocal-zzig/actions/runs/47857081492 — 20/20 PASS. 실제 Chromium 클릭에서 intent URL 정확성, 다른 URL, 위조 호스트 거절, 복사, fallback과 기존 앱 회귀 확인. 실제 Android 외부 앱 호출·음원 저장은 미검증.
+- 동일 프로젝트에 https://vocal-zzig-woody-download.vercel.app/one-tap.html 추가, dpl_AAvPtev2nW2yBmx5LyBWBtE1Bs1h READY. 기존 index.html은 기존 공유 버튼 그대로. 후보 HTML과 배포 응답 완전 일치, 4개 URL HTTP200 확인. 기존 분석/워치/백업 앱 유지. 이전 배포 dpl_EaSQUMmM9uGYPhQRrMR3AtyomYDG 보존.
+- 다음: 사용자 기기에서 원터치 요청 이후 YTDLnis 알림/다운로드 파일 확인. 브라우저 외부 호출 차단 또는 초기 앱 설정/권한 문제 발생 시 fallback 표시; 실제 저장 미확인 상태를 성공으로 표현하지 않음.
