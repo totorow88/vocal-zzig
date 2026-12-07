@@ -26,3 +26,9 @@
 - 패치: qa/woody-watch-patch.js, 검증 커밋 ba4003a3f117e81d2e723a421fff652ce8497bea. Android MediaSession play/pause/stop 등록. Pause는 현재 위치 유지, play는 위치 변경 없이 재개, stop은 위치 유지+활성 구간 종료. 녹음 중 제어 차단. 기존 분석 데이터 보존.
 - 1차/2차/3차 검사에서 정지 위치 재설정 문제 발견, 불필요한 seek 제거. 최종 https://github.com/totorow88/vocal-zzig/actions/runs/47783397659 — 14/14 PASS. 합성 음원 재개 0.419230→0.825982초, 정지 0.827307→0.828292초 유지, seek 수 4→4. 실제 Chromium/MediaSession 등록 후 캡처한 콜백 직접 호출, YouTube API 대조 모형 사용.
 - 미결: 실제 Galaxy Watch → Android → YouTube iframe 명령 전달 및 실영상 재생, 화면 꺼짐 상태, 기기 Stop 버튼 노출 여부. 클라우드 검증을 실제 기기 검증으로 간주하지 않음. 별도 유료 서비스 추가 없음. 기존 도메인 브라우저 저장 데이터는 새 도메인에 자동 이전되지 않음.
+
+## 2026-12-07 — 화면 꺼짐용 로컬 오디오
+- 별도 시험 배포: https://vocal-zzig-woody-background.vercel.app/ / dpl_3Qx1y4WZyuMFTZEB3Wc6A6V7V3e9 READY. 기존 우디/워치 배포 유지. 검증한 패치 HTML과 배포 응답 원문 일치, JS 동일, 5개 HTTP 200.
+- 소스 qa/woody-background-patch.js, 검증 커밋 d761d0645afe997338c7b421009f2728a6ad3a2b. 기존 모바일에서 숨겨졌던 bg718 기능을 상단으로 이동. 사용자 권한 있는 로컬 파일만 선택, 전체곡/선택구간/일시정지/정지, MediaSession, 실제 WAV 구간 native loop. 유튜브와 로컬 재생 분리. 서버 업로드 및 유튜브 제한 우회 없음.
+- 실제 Chromium 회귀검사 https://github.com/totorow88/vocal-zzig/actions/runs/47792294730 — 20/20 PASS. 합성 244초 WAV 0.208606→0.610210초, 일시정지 0.611990 유지→재개 1.037845초, 1.2초 클립 끝에서 0.065029초로 반복, 정지 시 0.066067초 유지, 유튜브 대조 모형으로 전환 시 로컬 음원 정지, JS 오류 0. studio-data 원문 보존.
+- 미결: 실제 휴대폰 화면 잠금/절전/갤럭시 워치 전달, 유튜브 실제 영상은 클라우드에서 미검증. 유튜브 임베드 백그라운드 재생은 공식 API 정책상 지원하지 않음. 로컬 파일은 새로고침 시 다시 선택, 다른 도메인의 저장 기록 자동 이전 안 됨. 추가 유료 플랜 신청 없음; 무료 한도 사용량/청구액 자체는 확인 불가.
