@@ -33,3 +33,11 @@
 - 회귀 47874532078 SUCCESS(14/14), 직접 파일/폴더 47874702739 SUCCESS(10/10), HTTPS Chromium API 존재, mock 파일 핸들→실제 440Hz/330Hz WAV 분석, 파일 교체 MIDI 69.025→64.033, 취소/거부/미지원 분기 및 읽기 전용 폴더, JS 오류 0. OS 선택기 실제 호출은 모의 핸들 테스트로 검증되지 않음.
 - 배포 https://vocal-zzig-mobile-filetest.vercel.app/ dpl_X8oFtAzzsRfepvERfxJwponSfZaF READY, HTTP200 및 GitHub 원문 동일. 이전 버전은 /legacy.html 및 기존 deployment ID로 보존. 본래 모바일 스튜디오/우디 주소 미변경. 추가 유료 서비스 신청 없음.
 - 다음: 실제 갤럭시에서 직접 열기/폴더 연결 확인. 두 API 모두 실패할 경우 이미 실기기 실행 확인한 네이티브 앱의 ACTION_OPEN_DOCUMENT 기반 파일 전달로 전환, 브라우저 accept 수정 반복 금지. 실제 기기 파일 선택 성공 선언 금지.
+
+## 2026-12-08 — 실기기 음원 분석 성공 / 저장 및 AI 보컬 분리
+- 사용자 실기기 캡처로 OPUS 3:42, 3770KB, 2536 측정 피치 및 재생 확인. 실제 원곡 혼합 피치의 정확도는 미확정.
+- 저장·파형 수정 커밋 c8f8778d812c8f9602e68adb53717913219895ea: IndexedDB 마지막 음원/분석/내 녹음, 위치·범위·속도 저장/복원, 스테레오 peak 집계, 파형과 피치 시간축 정렬, 현재 구간 피치 범위. 회귀 47880656932 SUCCESS.
+- MDX 분리 커밋 d22643896634ba018b8b7f130ea3d0e613172dcd, 엔진 9e30bddad27ae65f8f92245912496b41b689a4ad, 최종 시험 커밋 29415302b9615e57e973e1c2f10a277e49ab5844. web-audio-separation@0.3.0, onnxruntime-web@1.29.0, UVR-MDX-NET-Voc_FT (~67MB). 원곡/가수 보컬/반주 선택, 분리 보컬 피치, WAV 저장, IndexedDB 분리 결과 복원. 기기 내 연산, 모델·런타임 외부 다운로드, 사용자 음원 서버 전송 없음.
+- 검증: 47881150906 기존 회귀 SUCCESS; 47881292321 실제 ONNX CPU/WASM 모델 테스트 SUCCESS 6/6. 2초 합성 스테레오 WAV에서 서로 다른 2초 WAV 각 352844 bytes, 에너지 차이, 9개 피치, 반주 선택 시 보컬 피치 유지, 음원/분리파일 재접속 복원, JS 오류 0. 합성음 시험이므로 실제 노래에서의 분리 품질은 미검증. GPU 사용 불가로 CPU 실행. Blob 취소 로그는 소스 교체 중 발생.
+- 배포 https://vocal-zzig-mobile-filetest.vercel.app/ dpl_QphEPu64f2T19SN3SgvozEHXA4ED READY, index/engine/backup/legacy HTTP200, 새 HTML 및 엔진 GitHub 원문 동일, COOP same-origin / COEP require-corp 확인. 이전 파일 선택 성공본 /pre-stems.html 및 이전 deployment dpl_X8oFtAzzsRfepvERfxJwponSfZaF 보존. 기존 도메인 유지.
+- 미결: 실제 갤럭시 3분 이상 노래 전체 분리의 속도·메모리·정확도, 외부 다운로드 앱 및 파일 선택기 COOP/COEP 영향, 백그라운드 동작. 한 번 새로 음원을 선택해야 이전 미저장 음원이 저장됨. 저장소 정리 시 삭제 가능. 추가 유료 서비스 신청 없음. 다음: 실기기 분리 결과 확인, 실패 로그에 따라 최적화. 실제 보컬 품질을 단정하지 않음.
