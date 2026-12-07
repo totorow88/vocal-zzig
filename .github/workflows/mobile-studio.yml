@@ -12,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: npm install --no-save playwright && npx playwright install chromium
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Test actual audio decoding, pitch and recording
         run: |
           ffmpeg -hide_banner -loglevel error -f lavfi -i sine=frequency=330:sample_rate=48000:duration=8 -c:a libopus /tmp/second.opus
