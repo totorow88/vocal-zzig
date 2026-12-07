@@ -1,0 +1,95 @@
+name: Woody background audio QA
+on:
+  push:
+    branches: [qa/free-browser-gate-20261206]
+    paths: [".github/workflows/woody-background-qa.yml"]
+permissions:
+  contents: read
+jobs:
+  functional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright && npx playwright install chromium
+      - name: Test real app with controlled audio and player
+        run: |
+          cat > test.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const fs=require('node:fs');
+          const results=[];
+          const add=(name,pass,evidence)=>{results.push({name,pass,evidence});console.log(JSON.stringify(results.at(-1)))};
+          const wav=(hz=440,seconds=244,sr=8000)=>{let n=seconds*sr,b=Buffer.alloc(44+n*2);b.write('RIFF',0);b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(sr,24);b.writeUInt32LE(sr*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write('data',36);b.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)b.writeInt16LE(Math.round(4000*Math.sin(i*hz*2*Math.PI/sr)),44+2*i);return b};
+          (async()=>{
+            const b=await chromium.launch({headless:true,args:['--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
+            const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            const errors=[];p.on('pageerror',e=>errors.push(e.message));
+            await p.route('**/youtube.com/iframe_api',r=>r.fulfill({contentType:'application/javascript',body:'window.YT={PlayerState:{PLAYING:1,PAUSED:2,ENDED:0,CUED:5}};window.onYouTubeIframeAPIReady?.();'}));
+            await p.route('**/youtube.com/embed/**',r=>r.fulfill({contentType:'text/html',body:'<body>QA mock player, not YouTube</body>'}));
+            await p.route('**/qa-tone.wav',r=>r.fulfill({contentType:'audio/wav',body:wav()}));
+            await p.addInitScript(()=>{
+              window.__qa={players:0,seeks:[],loads:[],error:false};
+              window.__watchHandlers={};const ms=navigator.mediaSession;
+              if(ms){const original=ms.setActionHandler.bind(ms);ms.setActionHandler=(name,fn)=>{original(name,fn);window.__watchHandlers[name]=fn;};}
+
+              const state={PLAYING:1,PAUSED:2,ENDED:0,CUED:5};
+              const mock={PlayerState:state,Player:function(frame,options){
+                const a=document.createElement('audio');a.src='/qa-tone.wav';a.preload='auto';document.body.append(a);const q=window.__qa;q.players++;q.audio=a;
+                let s=-1,dead=false,id='azVyFDYb7oQ';const emit=x=>{s=x;options.events.onStateChange?.({data:x})};
+                const play=()=>{if(q.error){a.pause();s=-1;options.events.onError?.({data:150});return}a.play().then(()=>emit(1)).catch(()=>options.events.onError?.({data:5}))};
+                const seek=t=>{a.currentTime=t;q.seeks.push(t)};
+                const o={getIframe:()=>frame,getCurrentTime:()=>a.currentTime,getDuration:()=>244,getPlayerState:()=>s,getVideoData:()=>({video_id:id}),getAvailablePlaybackRates:()=>[.75,1,1.25],getPlaybackRate:()=>a.playbackRate,setPlaybackRate:r=>a.playbackRate=r,seekTo:seek,playVideo:play,pauseVideo:()=>{a.pause();emit(2)},stopVideo:()=>{a.pause();seek(0);emit(2)},mute:()=>a.muted=true,unMute:()=>a.muted=false,setVolume:v=>a.volume=v/100,getVolume:()=>a.volume*100,isMuted:()=>a.muted,loadVideoById:v=>{id=typeof v==='string'?v:v.videoId;q.loads.push(id);seek(v.startSeconds||0);play()},cueVideoById:v=>{id=typeof v==='string'?v:v.videoId;emit(5)},destroy:()=>{dead=true;a.pause();a.remove();frame.remove()}};
+                q.fail=()=>{a.pause();s=-1;options.events.onError?.({data:150})};setTimeout(()=>{if(!dead)options.events.onReady?.({target:o})},50);return o;
+              }};Object.defineProperty(window,'YT',{value:mock,writable:false,configurable:false});
+            });
+            const test=async(name,fn)=>{try{await fn()}catch(e){add(name,false,String(e).slice(0,300))}};
+            const wait=async(fn)=>p.waitForFunction(fn,{}, {timeout:5000});
+            const click=async id=>p.locator('#'+id).click({timeout:2500});
+            const range=()=>p.evaluate(()=>[Number(document.getElementById('rangeStart').value),Number(document.getElementById('rangeEnd').value)]);
+            const q=()=>p.evaluate(()=>({players:__qa.players,time:__qa.audio?.currentTime,seeks:__qa.seeks,paused:__qa.audio?.paused,proof:document.getElementById('zzPlaybackProof').textContent,status:document.getElementById('status').textContent}));
+            try{
+              await p.route('https://vocal-zzig-woody-watch.vercel.app/',async route=>{
+                const response=await route.fetch();
+                const patch=new Function(fs.readFileSync('qa/woody-background-patch.js','utf8')+';return patchBackground')();
+                const c=patch(await response.text());
+                add('candidate-syntax-and-data',c.scripts>0,{scripts:c.scripts,patches:c.patches,analysisUnchanged:true});
+                await route.fulfill({response,body:c.html});
+              });
+              await p.goto('https://vocal-zzig-woody-watch.vercel.app/',{waitUntil:'domcontentloaded'});
+              await wait(()=>window.__qa.audio&&document.getElementById('status').textContent.includes('준비 완료'));
+              add('mock-ready',true,await q());
+              await test('chapter-and-range',async()=>{let a=await range();await click('nextChapter');let b=await range();await click('prevChapter');let c=await range();add('chapter-and-range',a[0]!==b[0]&&a[0]===c[0],{a,b,c})});
+              await test('real-audio-clock',async()=>{await click('playChapter');await wait(()=>document.getElementById('zzPlaybackProof').textContent.includes('실제 재생 확인'));let a=await q();await p.waitForTimeout(450);let c=await q();add('real-audio-clock',!c.paused&&c.time>a.time,{a:a.time,c:c.time,proof:c.proof})});
+              await test('pause',async()=>{await click('pause');let a=await q();await p.waitForTimeout(400);let c=await q();add('pause',c.paused&&Math.abs(c.time-a.time)<.05,{a:a.time,c:c.time})});
+              await test('watch-handlers-registered',async()=>{let a=await p.evaluate(()=>({actions:Object.keys(__watchHandlers).sort(),title:navigator.mediaSession.metadata?.title,artist:navigator.mediaSession.metadata?.artist}));add('watch-handlers-registered',['pause','play','stop'].every(x=>a.actions.includes(x))&&a.artist==='우디',a)});
+              await test('watch-pause-resume-position',async()=>{await click('playChapter');await wait(()=>!__qa.audio.paused&&__qa.audio.currentTime>.4);await p.evaluate(()=>__watchHandlers.pause());let a=await q();await p.waitForTimeout(350);let b=await q();await p.evaluate(()=>__watchHandlers.play());await wait(()=>!__qa.audio.paused);await p.waitForTimeout(400);let c=await q();add('watch-pause-resume-position',a.paused&&Math.abs(a.time-b.time)<.05&&!c.paused&&c.time>b.time+.15&&c.time<b.time+1.5&&c.seeks.length===b.seeks.length,{pause:a.time,held:b.time,resume:c.time,seeks:b.seeks.length,resumeSeeks:c.seeks.length})});
+              await test('watch-stop-holds-position',async()=>{let before=await q();if(before.paused)throw Error('precondition: audio not playing '+JSON.stringify(before));await p.evaluate(()=>__watchHandlers.stop());await p.waitForTimeout(750);let a=await q();add('watch-stop-holds-position',before.time>.2&&a.paused&&Math.abs(a.time-before.time)<.1&&a.seeks.length===before.seeks.length&&a.status.includes('정지'),{before:before.time,time:a.time,paused:a.paused,seeks:before.seeks.length,afterSeeks:a.seeks.length,status:a.status})});
+              await test('error-clears-stale-proof',async()=>{await click('playChapter');await wait(()=>document.getElementById('zzPlaybackProof').textContent.includes('실제 재생 확인'));await p.evaluate(()=>__qa.fail());await p.waitForTimeout(550);let a=await q();add('error-clears-stale-proof',!a.proof.includes('실제 재생 확인')&&a.status.includes('150'),a)});
+              await test('reconnect',async()=>{let a=await q();await click('zzYoutubeRetry');await wait(()=>document.getElementById('status').textContent.includes('준비 완료'));let c=await q();add('reconnect',c.players===a.players+1&&!c.proof.includes('실제 재생 확인'),c)});
+              await test('lyrics-visible',async()=>{let n=await p.locator('#karaokeMain .part-lyric-row').count();add('lyrics-visible',n>0,{rows:n})});
+              await test('repeat-toggle',async()=>{let a=await p.locator('#repeat').getAttribute('aria-pressed');await click('repeat');let c=await p.locator('#repeat').getAttribute('aria-pressed');await click('repeat');let d=await p.locator('#repeat').getAttribute('aria-pressed');add('repeat-toggle',a!==c&&a===d,{a,c,d})});
+              await test('record-block-without-stems',async()=>{await p.evaluate(()=>document.getElementById('record').click());let a=await q();add('record-block-without-stems',a.status.includes('AI 분리'),a.status)});
+              const local=()=>p.evaluate(()=>{const a=document.getElementById('bg718Audio');return {time:a.currentTime,duration:a.duration,paused:a.paused,loop:a.loop,src:a.currentSrc,state:navigator.mediaSession.playbackState,title:navigator.mediaSession.metadata?.title,status:document.getElementById('bg718Status').textContent}});
+              await test('mobile-background-panel-visible',async()=>{add('mobile-background-panel-visible',await p.locator('#bg718Full').isVisible()&&await p.locator('#bg718Play').isVisible(),'mobile 390px')});
+              await test('local-full-real-audio',async()=>{await p.locator('#bg718Input').setInputFiles({name:'qa-original-tone.wav',mimeType:'audio/wav',buffer:wav()});await click('bg718Full');await wait(()=>{const a=document.getElementById('bg718Audio');return !a.paused&&a.currentTime>.2});let a=await local();await p.waitForTimeout(400);let c=await local();add('local-full-real-audio',c.time>a.time+.15&&c.duration>240&&!c.loop&&c.src.startsWith('blob:')&&c.title==='qa-original-tone.wav'&&(await q()).paused,{a,c})});
+              await test('local-media-pause-resume',async()=>{await p.evaluate(()=>__watchHandlers.pause());let a=await local();await p.waitForTimeout(400);let c=await local();await p.evaluate(()=>__watchHandlers.play());await wait(()=>!document.getElementById('bg718Audio').paused);await p.waitForTimeout(400);let d=await local();add('local-media-pause-resume',a.paused&&Math.abs(a.time-c.time)<.05&&!d.paused&&d.time>c.time+.15,{a,c,d})});
+              await test('local-native-clip-repeat',async()=>{await p.evaluate(()=>{document.getElementById('rangeStart').value='0.3';document.getElementById('rangeEnd').value='1.5';document.getElementById('applyRange').click()});await click('bg718Play');await wait(()=>{const a=document.getElementById('bg718Audio');return a.loop&&!a.paused&&Math.abs(a.duration-1.2)<.04&&a.currentTime>.15});let a=await local();await p.evaluate(()=>{const a=document.getElementById('bg718Audio');a.currentTime=a.duration-.15;});await p.waitForTimeout(420);let c=await local();add('local-native-clip-repeat',c.loop&&!c.paused&&c.time<.85&&Math.abs(c.duration-1.2)<.04,{a,c})});
+              await test('local-media-stop',async()=>{await p.evaluate(()=>__watchHandlers.stop());let a=await local();await p.waitForTimeout(400);let c=await local();add('local-media-stop',a.paused&&Math.abs(c.time-a.time)<.05,{a,c})});
+              await test('switch-back-to-youtube',async()=>{await p.evaluate(()=>__watchHandlers.play());await wait(()=>!document.getElementById('bg718Audio').paused);await click('playChapter');await p.waitForTimeout(500);let a=await local();let b=await q();add('switch-back-to-youtube',a.paused&&!b.paused&&a.title==='어제보다 슬픈 오늘',{local:a,yt:b})});
+              add('page-errors',errors.length===0,errors);
+              await p.screenshot({path:'woody-mobile.png'});
+            }finally{await b.close();fs.writeFileSync('woody-results.json',JSON.stringify(results,null,2))}
+            if(results.some(r=>!r.pass))process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: woody-background-regression
+          path: |
+            woody-results.json
+            woody-mobile.png
+          retention-days: 7
+
+# Regression: selected range stop uses actual current selection.
