@@ -84,3 +84,5 @@ jobs:
             woody-results.json
             woody-mobile.png
           retention-days: 7
+
+# Regression: selected range stop uses actual current selection.
