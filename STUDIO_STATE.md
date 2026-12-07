@@ -27,3 +27,9 @@
 2026-12-07T16:38:18.8904420Z {"name":"download-intent","pass":true,"evidence":"intent://www.youtube.com/watch?v=M7lc1UVf-VE#Intent;scheme=https;action=android.intent.action.VIEW;package=com.deniscerri.ytdl;S.TYPE=audio;B.BACKGROUND=true;S.browser_fallback_url=https%3A%2F%2Fstudio.qa%2F%3Fv%3DM7lc1UVf-VE%26downloadFallback%3D1;end"}
 2026-12-07T16:38:19.0686149Z {"name":"layout-mobile","pass":true,"evidence":{"scroll":360,"width":360,"pitch":326}}
 2026-12-07T16:38:19.0687124Z {"name":"no-js-errors","pass":true,"evidence":[]}
+## 2026-12-08 — 파일 선택 경로 재구성
+- 실기기 재현: accept 제거 버전도 Chrome에서 사진/동영상/카메라만 표시. 기존 파일 입력 방식 실패 확정. 유사 Chromium 이슈 https://issuetracker.google.com/issues/428394446 ; Chrome 132+ Android File System Access 지원 https://developer.chrome.com/blog/new-in-chrome-video-q1-2025 . 실제 OS 내부 원인 미확정.
+- 커밋 26f607f1f3954561fe8c0d53e499c48fe3c0d143, 검증 커밋 6290eab4f0b8643600a39355756c8f8af6b09984. 기본 버튼 showOpenFilePicker({multiple:false}), read-only showDirectoryPicker 및 Audio 폴더 목록/곡 선택/갱신 추가. 기존 input은 명시적 보조 경로만. 취소/권한 거부 후 기존 곡 유지. 기존 피치·재생·녹음 코드 보존. 폴더 권한은 세션 내에서만 유지.
+- 회귀 47874532078 SUCCESS(14/14), 직접 파일/폴더 47874702739 SUCCESS(10/10), HTTPS Chromium API 존재, mock 파일 핸들→실제 440Hz/330Hz WAV 분석, 파일 교체 MIDI 69.025→64.033, 취소/거부/미지원 분기 및 읽기 전용 폴더, JS 오류 0. OS 선택기 실제 호출은 모의 핸들 테스트로 검증되지 않음.
+- 배포 https://vocal-zzig-mobile-filetest.vercel.app/ dpl_X8oFtAzzsRfepvERfxJwponSfZaF READY, HTTP200 및 GitHub 원문 동일. 이전 버전은 /legacy.html 및 기존 deployment ID로 보존. 본래 모바일 스튜디오/우디 주소 미변경. 추가 유료 서비스 신청 없음.
+- 다음: 실제 갤럭시에서 직접 열기/폴더 연결 확인. 두 API 모두 실패할 경우 이미 실기기 실행 확인한 네이티브 앱의 ACTION_OPEN_DOCUMENT 기반 파일 전달로 전환, 브라우저 accept 수정 반복 금지. 실제 기기 파일 선택 성공 선언 금지.
